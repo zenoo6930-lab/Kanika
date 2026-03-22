@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 💖</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  overflow:hidden;
+  text-align:center;
+  color:white;
+  background: linear-gradient(135deg,#ff4d88,#ff99cc,#ffd1dc);
+}
+
+/* star background */
+canvas{
+  position:fixed;
+  top:0;left:0;
+  z-index:-2;
+}
+
+/* screens */
+.screen{
+  display:none;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+.active{display:flex;}
+
+/* envelope */
+.envelope{
+  width:260px;
+  height:160px;
+  background:rgba(255,255,255,0.3);
+  border:2px solid white;
+  border-radius:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  backdrop-filter: blur(5px);
+  cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* button */
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:12px;
+  background:white;
+  color:#ff4d88;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+/* balloon */
+.balloon{
+  position:absolute;
+  bottom:-120px;
+  width:55px;
+  height:70px;
+  border-radius:50%;
+  cursor:pointer;
+  animation:rise 6s linear forwards;
+  box-shadow:0 5px 10px rgba(0,0,0,0.2);
+}
+
+@keyframes rise{
+  to{transform:translateY(-120vh);}
+}
+
+/* pop effect */
+.pop{
+  transform:scale(0);
+  transition:0.2s;
+}
+
+/* cute text */
+h1{
+  text-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- 💌 -->
+<div id="s0" class="screen active">
+  <div class="envelope" onclick="startCountdown()">
+    💌 Tap to Open
+  </div>
+</div>
+
+<!-- ⏳ -->
+<div id="s1" class="screen">
+  <h1 id="count">3</h1>
+  <p>Something cute is coming 💖</p>
+</div>
+
+<!-- ✨ -->
+<div id="s2" class="screen">
+  <h2 id="text"></h2>
+  <button onclick="startGame()">Start Surprise 🎀</button>
+</div>
+
+<!-- 🎮 GAME -->
+<div id="s3" class="screen">
+  <h2>💖 Pop the Pink Balloons 💖</h2>
+  <p id="score">0/12</p>
+</div>
+
+<!-- 🎉 -->
+<div id="s4" class="screen">
+  <h1>🎉 HAPPY BIRTHDAY 🎂</h1>
+  <p>You are pure magic 💖✨</p>
+</div>
+
+<script>
+
+/* 🌟 background stars */
+let c=document.getElementById("bg");
+let ctx=c.getContext("2d");
+c.width=innerWidth;
+c.height=innerHeight;
+
+let stars=[];
+for(let i=0;i<120;i++){
+  stars.push({x:Math.random()*c.width,y:Math.random()*c.height});
+}
+
+function animate(){
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="white";
+  stars.forEach(s=>{
+    ctx.fillRect(s.x,s.y,2,2);
+    s.y+=0.4;
+    if(s.y>c.height) s.y=0;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* screen switch */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* 💌 countdown */
+function startCountdown(){
+  show("s1");
+  let count=3;
+
+  let t=setInterval(()=>{
+    count--;
+    document.getElementById("count").innerText=count;
+
+    if(count===0){
+      clearInterval(t);
+      show("s2");
+      typeText();
+    }
+  },1000);
+}
+
+/* ✨ typing */
+let msg="You are my favourite person 💖";
+let i=0;
+
+function typeText(){
+  let t=setInterval(()=>{
+    document.getElementById("text").innerHTML+=msg[i];
+    i++;
+    if(i>=msg.length) clearInterval(t);
+  },50);
+}
+
+/* 🎮 GAME */
+let score=0;
+let target=12;
+
+function startGame(){
+  show("s3");
+
+  let game=setInterval(()=>{
+    let b=document.createElement("div");
+    b.className="balloon";
+
+    b.style.left=Math.random()*90+"vw";
+    b.style.background=
+      "linear-gradient(135deg,#ff4d88,#ff99cc)";
+
+    document.body.appendChild(b);
+
+    function pop(){
+      b.classList.add("pop");
+
+      // tiny pop effect
+      b.style.boxShadow="0 0 20px white";
+
+      setTimeout(()=>b.remove(),200);
+
+      score++;
+      document.getElementById("score").innerText=score+"/"+target;
+
+      if(score===target){
+        clearInterval(game);
+        finalScreen();
+      }
+    }
+
+    b.addEventListener("click",pop);
+    b.addEventListener("touchstart",pop);
+
+    setTimeout(()=>b.remove(),6000);
+
+  },600);
+}
+
+/* 🎉 FINAL */
+function finalScreen(){
+  show("s4");
+
+  // confetti balloons
+  for(let i=0;i<40;i++){
+    let b=document.createElement("div");
+    b.className="balloon";
+    b.style.left=Math.random()*100+"vw";
+    b.style.background=
+      ["#ff4d88","#ff99cc","#ffd1dc","#ff66a3"][Math.floor(Math.random()*4)];
+    document.body.appendChild(b);
+  }
+
+  // sound
+  new Audio("https://www.myinstants.com/media/sounds/tada-fanfare.mp3").play();
+}
+
+</script>
+
+</body>
+</html>
